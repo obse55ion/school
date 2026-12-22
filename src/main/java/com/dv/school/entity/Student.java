@@ -21,6 +21,6 @@ public class Student {
 
     private String surname;
 
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.EAGER)
     private Set<Group> groups;
 }

@@ -8,6 +8,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.Set;
+
 @Getter
 @Setter
 @Entity
@@ -21,4 +23,6 @@ public class Teacher {
     private String name;
 
     private String surname;
+
+    private Set<Group> groups;
 }
