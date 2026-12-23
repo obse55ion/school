@@ -12,6 +12,7 @@ import java.util.List;
 @Setter
 @Entity
 @NoArgsConstructor
+@Table(name = "study_groups")
 public class Group {
 
     @Id
@@ -20,6 +21,6 @@ public class Group {
 
     private String name;
 
-    @ManyToMany
+    @ManyToMany(mappedBy = "groups")
     private List<Student> students;
 }
