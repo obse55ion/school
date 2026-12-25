@@ -6,6 +6,7 @@ import com.dv.school.repository.GroupRepository;
 import com.dv.school.repository.StudentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -18,6 +19,7 @@ public class StudentService {
 
     private final StudentMapper studentMapper;
 
+    @Transactional(readOnly = true)
     public List<StudentDto> getStudentsByGroupId(Long groupId){
         return studentRepository.findAllByGroupsId(groupId)
                 .stream()

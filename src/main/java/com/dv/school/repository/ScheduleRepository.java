@@ -16,7 +16,7 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
     List<Schedule> findAllByGroupId(Long id);
 
     @Query("SELECT s FROM Schedule s " +
-            "JOIN FETCH s.groupId " +
+            "JOIN FETCH s.study_groups " +
             "JOIN FETCH s.teacher " +
             "JOIN FETCH s.course")
     List<Schedule> findAllWithDetails();

@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.HashSet;
 import java.util.Set;
 
 @Getter
@@ -21,6 +22,6 @@ public class Teacher {
 
     private String surname;
 
-    @OneToMany
-    private Set<Group> groups;
+    @OneToMany(mappedBy = "teacher")
+    private Set<Course> courses = new HashSet<>();
 }

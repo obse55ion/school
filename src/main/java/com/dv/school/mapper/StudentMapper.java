@@ -4,7 +4,6 @@ import com.dv.school.dto.student.StudentDto;
 import com.dv.school.entity.Student;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.springframework.stereotype.Component;
 
 @Mapper(componentModel = "spring")
 public interface StudentMapper {
