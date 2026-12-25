@@ -1,11 +1,12 @@
 package com.dv.school.dto.group;
 
-import com.dv.school.entity.Student;
+import com.dv.school.dto.course.CourseSummaryDto;
 
-import java.util.List;
+import java.util.Set;
 
 public record GroupDto(
+        Long id,
         String name,
-        List<Student> student) {
-
+        Set<CourseSummaryDto> courses
+) {
 }

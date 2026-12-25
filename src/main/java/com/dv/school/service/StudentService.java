@@ -5,10 +5,10 @@ import com.dv.school.mapper.StudentMapper;
 import com.dv.school.repository.GroupRepository;
 import com.dv.school.repository.StudentRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -20,11 +20,10 @@ public class StudentService {
     private final StudentMapper studentMapper;
 
     @Transactional(readOnly = true)
-    public List<StudentDto> getStudentsByGroupId(Long groupId){
-        return studentRepository.findAllByGroupsId(groupId)
-                .stream()
-                .map(studentMapper::toDto)
-                .toList();
+    public Page<StudentDto> getStudentsByGroupId(Long groupId, Pageable pageable){
+        return studentRepository.findAllByGroupsId(groupId, pageable)
+                .map(studentMapper::toDto);
     }
+
 
 }

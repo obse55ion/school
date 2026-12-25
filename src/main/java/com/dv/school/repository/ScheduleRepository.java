@@ -1,24 +1,38 @@
 package com.dv.school.repository;
 
 import com.dv.school.entity.Schedule;
+import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
-import java.util.List;
+import org.springframework.data.domain.Pageable;
+import java.time.LocalDateTime;
 
 public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
 
-    @EntityGraph(attributePaths = "teacher")
-    List<Schedule> findAllByTeacherId(Long id);
+    @EntityGraph(attributePaths = {"studyGroup", "teacher", "course"})
+    Page<Schedule> findAllByTeacherId(
+            Long teacherId,
+            Pageable pageable
+    );
 
-    @EntityGraph(attributePaths = "group")
-    List<Schedule> findAllByGroupId(Long id);
+    @EntityGraph(attributePaths = {"studyGroup", "teacher", "course"})
+    Page<Schedule> findAllByStudyGroupId(
+            Long groupId,
+            Pageable pageable
+    );
 
-    @Query("SELECT s FROM Schedule s " +
-            "JOIN FETCH s.study_groups " +
-            "JOIN FETCH s.teacher " +
-            "JOIN FETCH s.course")
-    List<Schedule> findAllWithDetails();
+    @Modifying
+    @Query("""
+        DELETE FROM Schedule s
+        WHERE s.endDate < :date
+        """)
+    int deleteOldSchedules(@Param("date") LocalDateTime date);
 
+    @Override
+    @EntityGraph(attributePaths = {"studyGroup", "teacher", "course"})
+    Page<Schedule> findAll (Pageable pageable);
 }
