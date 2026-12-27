@@ -22,27 +22,27 @@ public class TeacherService {
     private final CourseRepository courseRepository;
 
     @Transactional
-    public TeacherDto createTeacher(TeacherCreateDto teacherCreateDto){
+    public TeacherDto createTeacher(TeacherCreateDto teacherCreateDto) {
         Teacher teacher = teacherMapper.toEntity(teacherCreateDto);
         Teacher savedTeacher = teacherRepository.save(teacher);
         return teacherMapper.toDto(savedTeacher);
     }
 
     @Transactional(readOnly = true)
-    public TeacherDto getTeacherById(Long id){
+    public TeacherDto getTeacherById(Long id) {
         Teacher teacher = teacherRepository.findById(id)
                 .orElseThrow();
         return teacherMapper.toDto(teacher);
     }
 
     @Transactional(readOnly = true)
-    public Page<TeacherDto> getAllTeachers(Pageable pageable){
+    public Page<TeacherDto> getAllTeachers(Pageable pageable) {
         return teacherRepository.findAll(pageable)
                 .map(teacherMapper::toDto);
     }
 
     @Transactional
-    public TeacherDto updateTeacher(Long id, TeacherCreateDto dto){
+    public TeacherDto updateTeacher(Long id, TeacherCreateDto dto) {
         Teacher teacher = teacherRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Преподаватель с id " + id + " не найден"
@@ -54,11 +54,11 @@ public class TeacherService {
     }
 
     @Transactional
-    void deleteTeacher(Long id){
-        if (!teacherRepository.existsById(id)){
+    void deleteTeacher(Long id) {
+        if (!teacherRepository.existsById(id)) {
             throw new RuntimeException();
         }
-        if(courseRepository.existsByTeacherId(id)){
+        if (courseRepository.existsByTeacherId(id)) {
             throw new RuntimeException();
         }
         teacherRepository.deleteById(id);
