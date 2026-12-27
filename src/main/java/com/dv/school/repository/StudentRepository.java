@@ -18,5 +18,5 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
         WHERE g.id = :groupId
         AND SIZE(s.groups) = 1
         """)
-    long countStudentsWithOnlyGroup(@Param("groupId") Long groupId);
+    Long countStudentsWithOnlyGroup(@Param("groupId") Long groupId);
 }
