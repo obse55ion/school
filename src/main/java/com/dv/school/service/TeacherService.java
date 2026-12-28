@@ -54,7 +54,7 @@ public class TeacherService {
     }
 
     @Transactional
-    void deleteTeacher(Long id) {
+    public void deleteTeacher(Long id) {
         if (!teacherRepository.existsById(id)) {
             throw new RuntimeException();
         }

@@ -7,6 +7,7 @@ import com.dv.school.entity.Student;
 import com.dv.school.mapper.StudentMapper;
 import com.dv.school.repository.GroupRepository;
 import com.dv.school.repository.StudentRepository;
+import com.dv.school.utils.EntityFinder;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -14,46 +15,20 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashSet;
 import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class StudentService {
 
+    private final EntityFinder entityFinder;
     private final StudentRepository studentRepository;
     private final GroupRepository groupRepository;
-
     private final StudentMapper studentMapper;
-
-    private Student findStudentOrThrow(Long id){
-        return studentRepository.findById(id)
-                .orElseThrow();
-    }
-
-    private Set<Group> findGroupsOrThrow(Set<Long> groupIds) {
-        if (groupIds == null || groupIds.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Студент должен состоять минимум в одной группе"
-            );
-        }
-
-        Set<Group> groups = new HashSet<>(
-                groupRepository.findAllById(groupIds)
-        );
-
-        if (groups.size() != groupIds.size()) {
-            throw new EntityNotFoundException(
-                    "Одна или несколько групп не найдены"
-            );
-        }
-
-        return groups;
-    }
 
     @Transactional
     public StudentDto create(StudentCreateDto studentCreateDto){
-        Set<Group> groups = findGroupsOrThrow(studentCreateDto.groupId());
+        Set<Group> groups = entityFinder.findGroupsOrThrow(studentCreateDto.groupId());
 
         Student student = studentMapper.toEntity(studentCreateDto, groups);
         Student saveStudent = studentRepository.save(student);
@@ -63,9 +38,9 @@ public class StudentService {
 
     @Transactional
     public StudentDto updateStudent(Long id, StudentCreateDto dto) {
-        Student student = findStudentOrThrow(id);
+        Student student = entityFinder.findStudentOrThrow(id);
 
-        Set<Group> groups = findGroupsOrThrow(dto.groupId());
+        Set<Group> groups = entityFinder.findGroupsOrThrow(dto.groupId());
 
         studentMapper.update(dto, groups, student);
 
@@ -80,7 +55,7 @@ public class StudentService {
 
     @Transactional(readOnly = true)
     public StudentDto getStudentById(Long id) {
-        return studentMapper.toDto(findStudentOrThrow(id));
+        return studentMapper.toDto(entityFinder.findStudentOrThrow(id));
     }
 
     @Transactional(readOnly = true)
@@ -91,13 +66,13 @@ public class StudentService {
 
     @Transactional
     public void deleteStudent(Long id){
-        Student student = findStudentOrThrow(id);
-        studentRepository.deleteById(id);
+        Student student = entityFinder.findStudentOrThrow(id);
+        studentRepository.deleteById(student.getId());
     }
 
     @Transactional
     public StudentDto addStudentToGroup(Long studentId, Long groupId) {
-        Student student = findStudentOrThrow(studentId);
+        Student student = entityFinder.findStudentOrThrow(studentId);
 
         Group group = groupRepository.findById(groupId)
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -115,7 +90,7 @@ public class StudentService {
 
     @Transactional
     public StudentDto removeStudentFromGroup(Long studentId, Long groupId) {
-        Student student = findStudentOrThrow(studentId);
+        Student student = entityFinder.findStudentOrThrow(studentId);
         Group group = groupRepository.findById(groupId)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Группа с id " + groupId + " не найдена"
@@ -134,7 +109,5 @@ public class StudentService {
 
         return studentMapper.toDto(student);
     }
-
-
 
 }
