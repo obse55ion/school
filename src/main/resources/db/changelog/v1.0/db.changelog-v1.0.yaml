@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - include:
+      file: 001-create-teacher.sql
+      relativeToChangelogFile: true
+
+  - include:
+      file: 002-create-student.sql
+      relativeToChangelogFile: true
+
+  - include:
+      file: 003-create-group.sql
+      relativeToChangelogFile: true
+
+  - include:
+      file: 004-create-course.sql
+      relativeToChangelogFile: true
+
+  - include:
+      file: 005-create-student-groups.sql
+      relativeToChangelogFile: true
+
+  - include:
+      file: 006-create-group-courses.sql
+      relativeToChangelogFile: true
+
+  - include:
+      file: 007-create-schedule.sql
+      relativeToChangelogFile: true
+
+  - include:
+      file: 008-create-indexes.sql
+      relativeToChangelogFile: true

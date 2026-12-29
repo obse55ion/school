@@ -27,7 +27,7 @@ public class CourseService {
     private final ScheduleRepository scheduleRepository;
 
     @Transactional
-    public CourseDto createCurse(CourseCreateDto courseCreateDto) {
+    public CourseDto createCourse(CourseCreateDto courseCreateDto) {
         Teacher teacher = entityFinder.findTeacherOrThrow(courseCreateDto.teacherId());
 
         Course course = courseMapper.toEntity(courseCreateDto, teacher);

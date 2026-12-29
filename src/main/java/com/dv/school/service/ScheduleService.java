@@ -1,5 +1,6 @@
 package com.dv.school.service;
 
+import com.dv.school.dto.ScheduleFilter;
 import com.dv.school.dto.schedule.ScheduleCreateDto;
 import com.dv.school.dto.schedule.ScheduleDto;
 import com.dv.school.entity.Course;
@@ -9,6 +10,7 @@ import com.dv.school.entity.Teacher;
 import com.dv.school.mapper.ScheduleMapper;
 import com.dv.school.repository.GroupRepository;
 import com.dv.school.repository.ScheduleRepository;
+import com.dv.school.specification.ScheduleSpecification;
 import com.dv.school.utils.EntityFinder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -120,5 +122,16 @@ public class ScheduleService {
         LocalDateTime cutoffDate = LocalDateTime.now().minusYears(1);
 
         return scheduleRepository.deleteOldSchedules(cutoffDate);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ScheduleDto> findAllSchedules(
+            ScheduleFilter filter,
+            Pageable pageable
+    ) {
+        return scheduleRepository.findAll(
+                ScheduleSpecification.filter(filter),
+                pageable
+        ).map(scheduleMapper::toDto);
     }
 }
