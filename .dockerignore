@@ -1,0 +1,6 @@
+.idea/
+.env
+*.iml
+*.log
+README.md
+HELP.md

@@ -7,6 +7,8 @@ import com.dv.school.entity.Course;
 import com.dv.school.entity.Group;
 import com.dv.school.entity.Schedule;
 import com.dv.school.entity.Teacher;
+import com.dv.school.exception.BusinessConflictException;
+import com.dv.school.exception.InvalidRequestException;
 import com.dv.school.mapper.ScheduleMapper;
 import com.dv.school.repository.GroupRepository;
 import com.dv.school.repository.ScheduleRepository;
@@ -32,13 +34,13 @@ public class ScheduleService {
     private void validateDates(LocalDateTime startDate,
                                LocalDateTime endDate) {
         if (startDate == null || endDate == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidRequestException(
                     "Необходимо указать начало и окончание занятия"
             );
         }
 
         if (!startDate.isBefore(endDate)) {
-            throw new IllegalArgumentException(
+            throw new InvalidRequestException(
                     "Начало занятия должно быть раньше окончания"
             );
         }
@@ -46,7 +48,7 @@ public class ScheduleService {
 
     private void validateGroupEnrollment(Long groupId, Long courseId) {
         if (!groupRepository.existsByIdAndCoursesId(groupId, courseId)) {
-            throw new IllegalStateException(
+            throw new BusinessConflictException(
                     "Группа не записана на данный курс"
             );
         }

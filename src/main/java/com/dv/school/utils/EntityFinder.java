@@ -1,16 +1,9 @@
 package com.dv.school.utils;
 
-import com.dv.school.entity.Course;
-import com.dv.school.entity.Group;
-import com.dv.school.entity.Schedule;
-import com.dv.school.entity.Student;
-import com.dv.school.entity.Teacher;
-import com.dv.school.repository.CourseRepository;
-import com.dv.school.repository.GroupRepository;
-import com.dv.school.repository.ScheduleRepository;
-import com.dv.school.repository.StudentRepository;
-import com.dv.school.repository.TeacherRepository;
-import jakarta.persistence.EntityNotFoundException;
+import com.dv.school.entity.*;
+import com.dv.school.exception.InvalidRequestException;
+import com.dv.school.exception.ResourceNotFoundException;
+import com.dv.school.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -29,12 +22,14 @@ public class EntityFinder {
 
     public Student findStudentOrThrow(Long id) {
         return studentRepository.findById(id)
-                .orElseThrow();
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Студент с id " + id + " не найден"
+                ));
     }
 
     public Set<Group> findGroupsOrThrow(Set<Long> groupIds) {
         if (groupIds == null || groupIds.isEmpty()) {
-            throw new IllegalArgumentException(
+            throw new InvalidRequestException(
                     "Студент должен состоять минимум в одной группе"
             );
         }
@@ -44,7 +39,7 @@ public class EntityFinder {
         );
 
         if (groups.size() != groupIds.size()) {
-            throw new EntityNotFoundException(
+            throw new ResourceNotFoundException(
                     "Одна или несколько групп не найдены"
             );
         }
@@ -54,12 +49,9 @@ public class EntityFinder {
 
     public Group findGroupOrThrow(Long id) {
         return groupRepository.findById(id)
-                .orElseThrow();
-    }
-
-    public Course findCourseForGroupOrThrow(Long id) {
-        return courseRepository.findById(id)
-                .orElseThrow();
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Группа с id " + id + " не найдена"
+                ));
     }
 
     public Set<Course> findCoursesOrThrow(Set<Long> courseIds) {
@@ -72,7 +64,7 @@ public class EntityFinder {
         );
 
         if (courses.size() != courseIds.size()) {
-            throw new EntityNotFoundException(
+            throw new ResourceNotFoundException(
                     "Один или несколько курсов не найдены"
             );
         }
@@ -82,26 +74,28 @@ public class EntityFinder {
 
     public Course findCourseOrThrow(Long id) {
         return courseRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Курс с id " + id + " не найден"
                 ));
     }
 
     public Teacher findTeacherOrThrow(Long id) {
         if (id == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidRequestException(
                     "Преподаватель обязателен"
             );
         }
 
         return teacherRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Преподаватель с id " + id + " не найден"
                 ));
     }
 
     public Schedule findScheduleOrThrow(Long id) {
         return scheduleRepository.findById(id)
-                .orElseThrow();
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Занятие с id " + id + " не найдено"
+                ));
     }
 }

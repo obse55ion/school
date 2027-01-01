@@ -4,11 +4,10 @@ import com.dv.school.dto.student.StudentCreateDto;
 import com.dv.school.dto.student.StudentDto;
 import com.dv.school.entity.Group;
 import com.dv.school.entity.Student;
+import com.dv.school.exception.BusinessConflictException;
 import com.dv.school.mapper.StudentMapper;
-import com.dv.school.repository.GroupRepository;
 import com.dv.school.repository.StudentRepository;
 import com.dv.school.utils.EntityFinder;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,7 +22,6 @@ public class StudentService {
 
     private final EntityFinder entityFinder;
     private final StudentRepository studentRepository;
-    private final GroupRepository groupRepository;
     private final StudentMapper studentMapper;
 
     @Transactional
@@ -74,13 +72,10 @@ public class StudentService {
     public StudentDto addStudentToGroup(Long studentId, Long groupId) {
         Student student = entityFinder.findStudentOrThrow(studentId);
 
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Группа с id " + groupId + " не найдена"
-                ));
+        Group group = entityFinder.findGroupOrThrow(groupId);
 
         if (!student.getGroups().add(group)) {
-            throw new IllegalStateException(
+            throw new BusinessConflictException(
                     "Студент уже состоит в этой группе"
             );
         }
@@ -91,17 +86,14 @@ public class StudentService {
     @Transactional
     public StudentDto removeStudentFromGroup(Long studentId, Long groupId) {
         Student student = entityFinder.findStudentOrThrow(studentId);
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Группа с id " + groupId + " не найдена"
-                ));
+        Group group = entityFinder.findGroupOrThrow(groupId);
         if (!student.getGroups().contains(group)) {
-            throw new IllegalStateException(
+            throw new BusinessConflictException(
                     "Студент не состоит в этой группе"
             );
         }
         if (student.getGroups().size() == 1) {
-            throw new IllegalStateException(
+            throw new BusinessConflictException(
                     "Нельзя исключить студента из последней группы"
             );
         }

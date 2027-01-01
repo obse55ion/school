@@ -5,6 +5,7 @@ import com.dv.school.dto.group.GroupDto;
 import com.dv.school.entity.Course;
 import com.dv.school.entity.Group;
 import com.dv.school.entity.Student;
+import com.dv.school.exception.BusinessConflictException;
 import com.dv.school.mapper.GroupMapper;
 import com.dv.school.repository.GroupRepository;
 import com.dv.school.repository.StudentRepository;
@@ -63,7 +64,7 @@ public class GroupService {
     public void deleteGroup(Long id){
         Group group = entityFinder.findGroupOrThrow(id);
         if (studentRepository.countStudentsWithOnlyGroup(id) > 0) {
-            throw new RuntimeException();
+            throw new BusinessConflictException("Нельзя удалить группу, если студент останется без группы");
         }
         for (Student student : group.getStudents()) {
             student.getGroups().remove(group);
@@ -76,10 +77,10 @@ public class GroupService {
     public GroupDto addGroupToCourse(Long groupId, Long courseId) {
         Group group = entityFinder.findGroupOrThrow(groupId);
 
-        Course course = entityFinder.findCourseForGroupOrThrow(courseId);
+        Course course = entityFinder.findCourseOrThrow(courseId);
 
         if (!group.getCourses().add(course)) {
-            throw new IllegalStateException(
+            throw new BusinessConflictException(
                     "Группа уже записана на этот курс"
             );
         }
@@ -91,10 +92,10 @@ public class GroupService {
     public GroupDto removeGroupFromCourse(Long groupId, Long courseId) {
         Group group = entityFinder.findGroupOrThrow(groupId);
 
-        Course course = entityFinder.findCourseForGroupOrThrow(courseId);
+        Course course = entityFinder.findCourseOrThrow(courseId);
 
         if (!group.getCourses().remove(course)) {
-            throw new IllegalStateException(
+            throw new BusinessConflictException(
                     "Группа не записана на этот курс"
             );
         }
